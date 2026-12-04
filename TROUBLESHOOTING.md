@@ -48,9 +48,9 @@ AXN lifecycle hooks use deterministic exit codes:
   ```
   Run `./scripts/validate.sh` to catch missing executable bits before committing.
 
-### Symptom: `stop-gate-verifier` blocks completion on a repo without tests
-- **Cause:** `.ai/verify.cmd` exists with a failing command, or `git status` / default test detection failed.
-- **Fix:** Inspect `.ai/verify.cmd` at the repository root. Ensure it is a single-line command that exits `0` when the repo is healthy.
+### `stop-gate-verifier` reports a failed check
+
+Open `.ai/verify.cmd` at the repository root and run its first nonblank, noncomment line from that directory. The hook uses that command's exit code and returns its output to the agent when the command fails.
 
 ### Symptom: `blast-radius-guard` blocks a legitimate command
 - **Cause:** The command matched a destructive pattern (e.g., `rm -rf`, `git push --force`, `--no-verify`, or reading `.env`).

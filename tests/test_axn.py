@@ -227,15 +227,14 @@ class SyncAndHookTests(unittest.TestCase):
                 AXN_STATE_DIR=state_dir.replace("\\", "/"),
                 AXN_ROOT=AXN_ROOT.replace("\\", "/"),
             )
-            # Fail once via .ai/verify.cmd
             with open(os.path.join(repo_dir, ".ai", "verify.cmd"), "w", encoding="utf-8") as fh:
-                fh.write("false\n")
+                fh.write("test -f ready.txt\n")
             fail_run = self._run_bash([stop_gate], env=env, stdin_text="{}", cwd=repo_dir)
             self.assertEqual(fail_run.returncode, 2, fail_run.stderr)
+            self.assertIn("Verification failed (test -f ready.txt)", fail_run.stderr)
 
-            # Pass on retry
-            with open(os.path.join(repo_dir, ".ai", "verify.cmd"), "w", encoding="utf-8") as fh:
-                fh.write("true\n")
+            with open(os.path.join(repo_dir, "ready.txt"), "w", encoding="utf-8") as fh:
+                fh.write("ready\n")
             pass_run = self._run_bash([stop_gate], env=env, stdin_text="{}", cwd=repo_dir)
             self.assertEqual(pass_run.returncode, 0, pass_run.stderr)
 

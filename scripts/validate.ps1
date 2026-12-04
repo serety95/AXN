@@ -1,8 +1,7 @@
 <#
 .SYNOPSIS
-    PowerShell validation wrapper for AXN on Windows.
-    Runs native JSON, personal-path, Unicode safety, frontmatter, and secret checks,
-    plus bash -n if bash is available.
+    Runs the AXN validation suite from PowerShell.
+    Uses Git Bash on Windows when available.
 #>
 [CmdletBinding()]
 param()
@@ -10,22 +9,29 @@ param()
 $ErrorActionPreference = 'Stop'
 $AxnRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
-$python = Get-Command python -ErrorAction SilentlyContinue
-if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
-
-$validateSh = Join-Path $PSScriptRoot 'validate.sh'
-$bash = Get-Command bash -ErrorAction SilentlyContinue
-
-if ($bash) {
-    Write-Host "Running validate.sh via bash..."
-    & $bash.Source $validateSh
-    exit $LASTEXITCODE
+$bashPath = Get-Command bash -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1 -ExpandProperty Source
+if ($env:OS -eq 'Windows_NT') {
+    $gitPath = Get-Command git -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1 -ExpandProperty Source
+    if ($gitPath) {
+        $gitBash = Join-Path (Split-Path -Parent $gitPath) '..\bin\bash.exe'
+        if (Test-Path -LiteralPath $gitBash -PathType Leaf) {
+            $bashPath = (Resolve-Path -LiteralPath $gitBash).Path
+        }
+    }
 }
 
-if (-not $python) {
-    Write-Error "Neither bash nor python was found on PATH to run AXN validation."
-    exit 1
+if (-not $bashPath) {
+    throw 'Bash is required for AXN validation. On Windows, use Git for Windows with Git Bash.'
 }
 
-Write-Error "bash not found; please run ./scripts/validate.sh from Git Bash or WSL."
-exit 1
+Push-Location -LiteralPath $AxnRoot
+try {
+    Write-Host "Running AXN validation via $bashPath"
+    & $bashPath './scripts/validate.sh'
+    $validationExit = $LASTEXITCODE
+} finally {
+    Pop-Location
+}
+exit $validationExit

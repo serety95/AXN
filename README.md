@@ -10,8 +10,9 @@
 
 # AXN — Agent eXecution Network
 
-**The multi-runtime agent harness operating system.**  
-*Your agent can write code, but AXN gives it a coordinated engineering system: it plans before it builds, verifies every edit, blocks destructive actions, and persists instincts across sessions.*
+**Verification hooks and shared workflows for AI coding agents.**
+
+AXN feeds failures from your repository's checks back to Claude Code and shares skills and instructions across Claude Code, Cursor, and Codex CLI.
 
 [![Stars](https://img.shields.io/github/stars/serety95/AXN?style=flat-square&color=00F0FF&labelColor=0D1117)](https://github.com/serety95/AXN/stargazers)
 [![Forks](https://img.shields.io/github/forks/serety95/AXN?style=flat-square&color=white&labelColor=0D1117)](https://github.com/serety95/AXN/network/members)
@@ -20,7 +21,7 @@
 [![Cursor](https://img.shields.io/badge/Cursor-native-00A8E8?style=flat-square&labelColor=0D1117)](#runtime-matrix)
 [![Codex CLI](https://img.shields.io/badge/Codex%20CLI-native-10A37F?style=flat-square&labelColor=0D1117)](#runtime-matrix)
 
-[Quickstart](#-quickstart) · [The AXN Loop](#-the-axn-engineering-loop) · [Starter Modules](#-starter-modules) · [Security & Shield](#-security--agent-shield) · [Runtime Matrix](#-runtime-matrix) · [Architecture](#-architecture) · [Guides](#-guides--docs)
+[Quickstart](#quickstart) · [Verification demo](#verification-demo) · [The AXN Loop](#the-axn-engineering-loop) · [Starter Modules](#starter-modules) · [Security & Shield](#security--agent-shield) · [Runtime Matrix](#runtime-matrix) · [Architecture](#architecture) · [Guides](#guides--docs)
 
 </div>
 
@@ -37,11 +38,11 @@ Modern AI coding workflows break down in four predictable ways: configs drift ac
 
 AXN solves this at the **harness layer**—optimizing your active context window while persisting skills, instincts, memory, and deterministic verification outside ephemeral chat history:
 
-*   **Zero-Drift Symlink Sync:** Edit a skill, agent persona, or hook once in `~/.axn`. It is immediately live across `~/.claude`, `~/.cursor`, and `~/.codex`.
+*   **Shared configuration.** Edit a linked skill or instruction in your AXN checkout and each supported agent reads the same file.
 *   **Deterministic Guardrails:** Move safety rules, linters, secret scans, and test gates out of natural-language prompts and into fast, zero-token shell hooks.
 *   **Continuous Learning & Instincts:** Extract recurring bug fixes, codebase conventions, and architectural decisions into durable, reusable instincts instead of re-prompting from scratch.
 *   **Progressive Context Disclosure:** Keep `SKILL.md` files lean (`<500` lines) with on-demand references and compressed `.ai/MAP.md` indexes so your context window stays sharp.
-*   **Atomic & Reversible:** Existing non-symlink files are automatically backed up before linking, and `--uninstall` cleanly removes only symlinks owned by AXN.
+*   **Preview and backups.** Review the changes before applying them. The installer backs up existing files before replacing them with links.
 
 ---
 
@@ -65,40 +66,69 @@ Preflight ──▶ Rank ──▶ Route ──▶ Verify ──▶ Escalate ─
 
 ## Quickstart
 
-### 1. One-Line Install
+Start with Claude Code and the default `core` profile. Install Git and Python 3 for the setup. On Windows, use PowerShell for installation and Git Bash for the hooks. See [Windows symlink permissions](TROUBLESHOOTING.md#2-windows-symlink-permissions) if Windows blocks link creation.
+
+### macOS and Linux
+
+Preview the links and hook settings from a fresh checkout. If you already have an AXN checkout, use its path.
 
 ```bash
-git clone https://github.com/serety95/AXN.git ~/.axn && ~/.axn/scripts/sync.sh --wire-hooks
+git clone https://github.com/serety95/AXN.git ~/.axn
+~/.axn/scripts/sync.sh --claude --wire-hooks --dry-run
 ```
 
-*(Defaults to `--profile core` and safely merges AXN's 6 lifecycle hooks into `~/.claude/settings.json`. Use `--profile full` to link all 350+ skills and commands.)*
-
-### 2. Optional CLI Alias
-
-Add this to your `~/.zshrc` or `~/.bashrc`:
+Apply the previewed setup.
 
 ```bash
-alias axn="~/.axn/scripts/sync.sh"
+~/.axn/scripts/sync.sh --claude --wire-hooks
 ```
 
-### 3. Targeted Sync, Dry-Run & Safe Rollback
+### Windows PowerShell
+
+```powershell
+$axnPath = Join-Path $env:USERPROFILE '.axn'
+git clone https://github.com/serety95/AXN.git $axnPath
+& (Join-Path $axnPath 'scripts\sync.ps1') -Claude -WireHooks -DryRun
+```
+
+Apply the previewed setup in the same PowerShell session.
+
+```powershell
+& (Join-Path $axnPath 'scripts\sync.ps1') -Claude -WireHooks
+```
+
+### Set a repository check
+
+In your project, add one fast Bash command to `.ai/verify.cmd`, such as `npm run typecheck && npm test`. Start a Claude Code session in the repository. When Claude first tries to finish, AXN runs the command and feeds any failure back for correction.
+
+### Add runtimes or remove AXN
+
+Add `--cursor` or `--codex` to the Bash install command, or `-Cursor` or `-Codex` in PowerShell. Use `--profile full` or `-Profile full` to link the full catalog.
+
+To remove the Claude Code links and hook entries, run the matching uninstall command from your AXN checkout. Restore your previous files from the `.bak.<timestamp>` paths printed during installation.
 
 ```bash
-# Preview every symlink & hook-wiring action without modifying your filesystem
-axn --dry-run --wire-hooks
+./scripts/sync.sh --claude --uninstall --wire-hooks
+```
 
-# Sync all skills/commands/rules (Developer / Full profile)
-axn --profile full --wire-hooks
-
-# Sync specific runtimes only
-axn --claude --codex
-
-# Cleanly unlink AXN symlinks and unwire AXN hooks
-axn --uninstall --wire-hooks
+```powershell
+.\scripts\sync.ps1 -Claude -Uninstall -WireHooks
 ```
 
 > [!NOTE]
 > **Avoid stacking duplicate installs.** Choose either AXN's symlink sync or a native runtime plugin—do not stack a manual copy on top of a symlinked target. Existing non-symlink files are automatically backed up to `<target>.bak.<timestamp>`.
+
+---
+
+## Verification demo
+
+From the AXN checkout, run this smoke test with Git, Bash, and Python 3. On macOS and Linux, use `python3` if your executable has that name.
+
+```text
+python -B -m unittest discover -s tests -k test_stop_gate_and_feedback_e2e -v
+```
+
+The test creates a temporary repository, confirms that a failing check returns exit code `2`, then fixes the fixture and confirms that the same check returns `0`. A passing run ends with `OK`.
 
 ---
 
@@ -111,7 +141,7 @@ AXN ships with **6 core starter modules** (4 deterministic lifecycle hooks + 2 h
 | **`blast-radius-guard`** | `PreToolUse` Hook | Before `Bash`, `Write`, `Edit`, `Read` | Hard-blocks destructive shell commands (`rm -rf /`, `--force` push, `DROP TABLE`, `chmod 777`) and `.env` leaks before execution. |
 | **`token-budget-guard`** | `PreToolUse` Hook | Before `Read` or `Bash` | Blocks unbounded reads of lockfiles, minified/vendor noise, and massive files while allowing bounded `offset`/`limit` slices. |
 | **`auto-verify-loop`** | `PostToolUse` Hook | After `Edit` or `Write` | Runs scoped `tsc`, `biome`, `ruff`, or `cargo check` on modified files and feeds errors back so the agent self-heals in the same turn. |
-| **`stop-gate-verifier`** | `Stop` Hook | When agent attempts to finish | Checks `git status` and runs your fast test suite (`.ai/verify.cmd`); blocks completion until tests pass. |
+| **`stop-gate-verifier`** | `Stop` Hook | When the agent first attempts to finish | Runs the command configured in `.ai/verify.cmd` and feeds a failure back for correction. |
 | **`repo-map-compressor`** | Skill | *"Map this repo"* / onboarding | Extracts exported symbols, routes, and boundaries into a `<1,500`-token `.ai/MAP.md` index to slash codebase exploration burn. |
 | **`adversarial-diff-audit`** | Skill | *"Audit my diff"* / pre-PR | Zero-praise, staff-level review of `git diff` targeting auth flaws, race conditions, N+1 leaks, and unhandled error paths. |
 
@@ -167,8 +197,8 @@ AXN maps a single unified repository layout into the native paths expected by ea
 
 | Harness | Skills (`SKILL.md`) | Sub-Agents / Rules | Lifecycle Hooks | Status |
 | :--- | :---: | :---: | :---: | :--- |
-| **Claude Code** | Native | Full | Full | **Supported** |
-| **Cursor** | Native | Agents + `global.mdc` | Full | **Supported** |
+| **Claude Code** | Native | Full | Wired with `--wire-hooks` or `-WireHooks` | **Supported** |
+| **Cursor** | Native | Agents + `global.mdc` | Hook files linked | **Supported** |
 | **Codex CLI** | Native | Via `AGENTS.md` | Planned | **Supported** |
 | **Gemini CLI / OpenCode / Zed** | Planned | Planned | Planned | **Roadmap** |
 
@@ -216,7 +246,7 @@ AXN deliberately **does not symlink** `~/.claude/settings.json` or `~/.codex/con
 
 ### 2. Wiring Hooks in Claude Code (`~/.claude/settings.json`)
 
-Run `~/.axn/scripts/sync.sh --wire-hooks` (or `.\scripts\sync.ps1 -WireHooks` on Windows) to merge all 6 AXN hooks into `~/.claude/settings.json` automatically with timestamped backup, or merge manually:
+Run `~/.axn/scripts/sync.sh --claude --wire-hooks` or `.\scripts\sync.ps1 -Claude -WireHooks` on Windows to merge the six AXN hooks into `~/.claude/settings.json`. An existing settings file is backed up before changes are written. You can also merge the entries below manually.
 
 ```json
 {
@@ -281,18 +311,15 @@ Run `~/.axn/scripts/sync.sh --wire-hooks` (or `.\scripts\sync.ps1 -WireHooks` on
 
 ### 3. Per-Project Test Gate (`.ai/verify.cmd`)
 
-Drop a single-line verification command in `.ai/verify.cmd` at any repository root to activate `stop-gate-verifier`:
+Put one Bash command in `.ai/verify.cmd` at the repository root. The hook runs the first nonblank, noncomment line from that directory, so combine checks on one line when needed.
 
-```bash
-# TypeScript / Node
-npm run typecheck && npm test -- --run
+| Project | Example command |
+| --- | --- |
+| TypeScript / Node | `npm run typecheck && npm test` |
+| Python | `pytest -q` |
+| Rust | `cargo test --quiet` |
 
-# Python
-pytest -q
-
-# Rust
-cargo test --quiet
-```
+The hook skips the follow-up stop attempt once Claude Code is responding to a stop hook, which lets the turn exit without an endless retry.
 
 ### 4. 4-Tier Multi-Provider Cost Routing (`config/cost-tiers.yaml`)
 
@@ -355,13 +382,19 @@ Run the validation suite locally before committing or opening a PR:
 ./scripts/validate.sh
 ```
 
+On Windows PowerShell, run the same suite through Git Bash.
+
+```powershell
+.\scripts\validate.ps1
+```
+
 ---
 
 ## Guides & Docs
 
-*   `docs/shortform-guide.md` — 5-minute setup and daily workflow cheat sheet
-*   `docs/security-guide.md` — Hardening hooks, MCP permissions, and secret boundaries
-*   `TROUBLESHOOTING.md` — Resolving symlink conflicts, hook exit codes, and runtime quirks
+*   [Shortform guide](docs/shortform-guide.md) for setup and daily use
+*   [Security guide](docs/security-guide.md) for hooks, MCP permissions, and secrets
+*   [Troubleshooting](TROUBLESHOOTING.md) for symlink conflicts, hook exit codes, and runtime-specific setup
 
 ---
 

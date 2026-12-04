@@ -1,25 +1,29 @@
-# AXN Shortform Guide (5-Minute Setup & Cheat Sheet)
+# AXN Shortform Guide
 
-Get AXN running across Claude Code, Cursor, and Codex CLI in under 5 minutes.
+Start with Claude Code, then add Cursor or Codex CLI when you want to share your AXN skills and instructions.
 
 ---
 
 ## 1. Install & Sync
 
-### macOS / Linux / Git Bash
+### macOS and Linux
 ```bash
 git clone https://github.com/serety95/AXN.git ~/.axn
-~/.axn/scripts/sync.sh --dry-run --wire-hooks   # preview symlinks + hook wiring
-~/.axn/scripts/sync.sh --wire-hooks             # apply core profile + wire Claude hooks + axn-router
+~/.axn/scripts/sync.sh --claude --dry-run --wire-hooks
 ```
+
+Review the preview, then run `~/.axn/scripts/sync.sh --claude --wire-hooks`.
 
 ### Windows PowerShell
 ```powershell
-git clone https://github.com/serety95/AXN.git "$HOME\.axn"
-& "$HOME\.axn\scripts\sync.ps1" -DryRun -WireHooks
-& "$HOME\.axn\scripts\sync.ps1" -WireHooks
+$axnPath = Join-Path $env:USERPROFILE '.axn'
+git clone https://github.com/serety95/AXN.git $axnPath
+& (Join-Path $axnPath 'scripts\sync.ps1') -Claude -DryRun -WireHooks
 ```
-> **Windows Tip:** Enable **Developer Mode** in Windows Settings so symlinks can be created without Administrator elevation.
+
+Review the preview, then run `& (Join-Path $axnPath 'scripts\sync.ps1') -Claude -WireHooks`. See [Windows symlink permissions](../TROUBLESHOOTING.md#2-windows-symlink-permissions) if the link creation fails.
+
+Run the [verification demo](../README.md#verification-demo) to see the stop hook reject a failing check and accept it after the fixture is fixed.
 
 ---
 
@@ -53,7 +57,7 @@ Preflight -> Rank -> Route -> Verify -> Escalate -> Attribute -> Distill/Prune
 4. **Verify & Escalate:**
    - `blast-radius-guard` + `config-protection` + `token-budget-guard` (`PreToolUse`) guard shell/config/context budgets.
    - `auto-verify-loop` (`PostToolUse`) runs scoped typecheck/lint after edits.
-   - `stop-gate-verifier` (`Stop`) blocks task completion until `.ai/verify.cmd` passes.
+   - `stop-gate-verifier` (`Stop`) runs `.ai/verify.cmd` on the first completion attempt and sends failures back for correction.
    - Step reasoning effort (`low -> medium -> high`) before upgrading tier after 2 failed strikes.
 5. **Attribute & Distill:** `orchestrator-feedback.sh` logs telemetry and sanitized failure signatures; run `axn-router --roi-report` to promote recurring failures into `instincts/` or `hooks/` and prune unused instincts.
 
