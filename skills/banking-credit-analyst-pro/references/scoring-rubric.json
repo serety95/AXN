@@ -1,0 +1,17 @@
+{
+  "total_points": 100,
+  "pillars": {
+    "kyb_governance": 20,
+    "financial_leverage": 25,
+    "cashflow_dscr": 25,
+    "banking_behavior": 15,
+    "tenure_collateral": 15
+  },
+  "grades": {
+    "A": "85-100",
+    "B": "70-84",
+    "C": "55-69",
+    "D": "40-54",
+    "F": "<40"
+  }
+}
