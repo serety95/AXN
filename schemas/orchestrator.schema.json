@@ -1,0 +1,180 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "axn.orchestrator.v1",
+  "title": "AXN Unified Agent Orchestrator Contract",
+  "description": "Single Source of Truth (SSOT) schema for orchestrating AI agents across Global (~/.axn/config/orchestrator.json), Local (~/.axn/local.orchestrator.json), and Project (<repo>/.axn/orchestrator.json + <repo>/.axn/orchestrator.local.json) scopes.",
+  "type": "object",
+  "required": ["version", "scope"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["global", "local", "project", "project-local"]
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "preset": { "type": "string" },
+        "verify_command": { "type": "string" },
+        "local_agents_dirs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "local_skills_dirs": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "lead_agent": { "type": "string" },
+        "default_tier": {
+          "type": "string",
+          "enum": ["T0_local", "T1_scout", "T2_builder", "T3_architect"]
+        },
+        "default_subagent_tier": {
+          "type": "string",
+          "enum": ["T0_local", "T1_scout", "T2_builder", "T3_architect"]
+        },
+        "default_effort": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "max_parallel_subagents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "max_retries_before_upgrade": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "prefer_effort_bump_first": { "type": "boolean" },
+        "profile": {
+          "type": "string",
+          "enum": ["minimal", "core", "developer", "security", "full"]
+        },
+        "active_runtimes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["claude", "cursor", "codex", "gemini", "opencode", "agents"]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "enabled_suites": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "disabled_suites": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "suites": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["description", "lead_agent", "agents", "skills"],
+        "properties": {
+          "description": { "type": "string" },
+          "lead_agent": { "type": "string" },
+          "agents": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "skills": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "routing_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "priority", "lead_agent"],
+        "properties": {
+          "id": { "type": "string" },
+          "suite": { "type": "string" },
+          "priority": { "type": "integer" },
+          "match": {
+            "type": "object",
+            "properties": {
+              "keywords": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "task_types": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "stacks": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            },
+            "additionalProperties": false
+          },
+          "lead_agent": { "type": "string" },
+          "specialist_agents": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "skills": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["T0_local", "T1_scout", "T2_builder", "T3_architect"]
+          },
+          "effort": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "immutable_guardrails": {
+      "type": "array",
+      "description": "Union-merged across Global -> Local -> Project scopes; child scopes may append stricter guardrails but may never remove global ones.",
+      "items": { "type": "string" }
+    },
+    "extra_guardrails": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "scope_precedence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["global", "local", "project", "project-local"]
+      }
+    },
+    "scope_paths": {
+      "type": "object",
+      "properties": {
+        "global": { "type": "string" },
+        "local": { "type": "string" },
+        "project": { "type": "string" },
+        "project_local": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

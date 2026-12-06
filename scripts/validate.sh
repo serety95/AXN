@@ -271,6 +271,23 @@ PYEOF
     fi
   fi
 
+  # 5b. Unified multi-scope orchestrator SSOT check
+  if [[ -f "$AXN_ROOT/scripts/orchestrator.py" ]]; then
+    tmp_pycache_orch="$(mktemp -d)"
+    if PYTHONPYCACHEPREFIX="$tmp_pycache_orch" "$PYTHON_BIN" -m py_compile "$AXN_ROOT/scripts/orchestrator.py"; then
+      pass "Python py_compile passed for scripts/orchestrator.py"
+    else
+      fail "Python py_compile failed for scripts/orchestrator.py"
+    fi
+    rm -rf "$tmp_pycache_orch"
+
+    if "$PYTHON_BIN" "$AXN_ROOT/scripts/orchestrator.py" check; then
+      :
+    else
+      fail "scripts/orchestrator.py check failed"
+    fi
+  fi
+
   # 6. Regression test suite (tests/)
   if [[ -d "$AXN_ROOT/tests" ]]; then
     if PYTHONDONTWRITEBYTECODE=1 "$PYTHON_BIN" -m unittest discover -s "$AXN_ROOT/tests" -p "test_*.py"; then

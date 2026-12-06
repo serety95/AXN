@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "scope": "local",
+  "defaults": {
+    "profile": "full",
+    "active_runtimes": ["claude", "cursor", "codex", "gemini", "opencode", "agents"],
+    "max_parallel_subagents": 6
+  },
+  "enabled_suites": ["core"],
+  "extra_guardrails": []
+}

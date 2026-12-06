@@ -10,7 +10,11 @@
         "templates/GLOBAL_AGENTS.md",
         "templates/MAP.md",
         "templates/contexts/",
-        "config/cost-tiers.yaml"
+        "templates/local.orchestrator.json",
+        "templates/project/.axn/orchestrator.json",
+        "config/cost-tiers.yaml",
+        "config/orchestrator.json",
+        "scripts/orchestrator.py"
       ],
       "targets": {
         "claude": "~/.claude/CLAUDE.md",

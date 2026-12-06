@@ -264,5 +264,98 @@ class SyncAndHookTests(unittest.TestCase):
             self.assertNotIn("../bad/path", weights["instinct_stats"])
 
 
+class OrchestratorSsotTests(unittest.TestCase):
+    def _run_orch(self, *args, env=None):
+        script = os.path.join(AXN_ROOT, "scripts", "orchestrator.py")
+        return subprocess.run(
+            [sys.executable, script, *args],
+            env=env or os.environ,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_global_check_passes(self):
+        res = self._run_orch("check")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("[PASS]", res.stdout)
+
+    def test_multi_scope_precedence_and_immutable_guardrails(self):
+        with tempfile.TemporaryDirectory(prefix="axn-orch-test-") as tmp:
+            local_cfg = os.path.join(tmp, "local.orchestrator.json")
+            proj_dir = os.path.join(tmp, "my-axis-project")
+            os.makedirs(proj_dir, exist_ok=True)
+
+            # 1. Scaffold project with axis-ocr preset
+            init_res = self._run_orch("init-project", proj_dir, "--preset", "axis-ocr", "--name", "AXIS OCR Test")
+            self.assertEqual(init_res.returncode, 0, init_res.stderr)
+            self.assertTrue(os.path.isfile(os.path.join(proj_dir, ".axn", "orchestrator.json")))
+            self.assertTrue(os.path.isfile(os.path.join(proj_dir, ".axn", ".gitignore")))
+
+            # 2. Local machine override sets max_parallel_subagents=4 and adds a local guardrail
+            with open(local_cfg, "w", encoding="utf-8") as fh:
+                json.dump({
+                    "version": "1.0.0",
+                    "scope": "local",
+                    "defaults": {"max_parallel_subagents": 4, "default_effort": "low"},
+                    "extra_guardrails": ["local-vram-cap-6gb"],
+                }, fh)
+
+            # 3. Project-local override refines effort to high
+            with open(os.path.join(proj_dir, ".axn", "orchestrator.local.json"), "w", encoding="utf-8") as fh:
+                json.dump({
+                    "version": "1.0.0",
+                    "scope": "project-local",
+                    "defaults": {"default_effort": "high"},
+                    "extra_guardrails": ["project-local-strict-parity"],
+                }, fh)
+
+            # Check full 4-scope resolution
+            chk = self._run_orch("check", "--project", proj_dir, "--local-config", local_cfg)
+            self.assertEqual(chk.returncode, 0, chk.stderr)
+
+            res = self._run_orch("resolve", "--project", proj_dir, "--local-config", local_cfg, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            data = json.loads(res.stdout)
+            self.assertEqual(
+                [s["scope"] for s in data["active_scopes"]],
+                ["global", "local", "project", "project-local"],
+            )
+            self.assertEqual(data["defaults"]["max_parallel_subagents"], 4)
+            self.assertEqual(data["defaults_provenance"]["max_parallel_subagents"], "local")
+            self.assertEqual(data["defaults"]["default_effort"], "high")
+            self.assertEqual(data["defaults_provenance"]["default_effort"], "project-local")
+            self.assertEqual(data["defaults"]["lead_agent"], "axis-cv-math-master")
+            self.assertEqual(data["defaults_provenance"]["lead_agent"], "project")
+            # Immutable global guardrails preserved + child guardrails appended
+            self.assertIn("blast-radius-guard", data["immutable_guardrails"])
+            self.assertIn("local-vram-cap-6gb", data["immutable_guardrails"])
+            self.assertIn("egyptian-nid-luhn-prohibition-guard", data["immutable_guardrails"])
+            self.assertIn("project-local-strict-parity", data["immutable_guardrails"])
+
+            # Route an AXIS CV calibration task -> axis-cv-math-master
+            r_cv = self._run_orch(
+                "route",
+                "--task", "Calibrate RCPS selective risk and McNemar paired CER gate",
+                "--stack", "ocr",
+                "--project", proj_dir,
+                "--local-config", local_cfg,
+                "--json",
+            )
+            self.assertEqual(r_cv.returncode, 0, r_cv.stderr)
+            cv_dec = json.loads(r_cv.stdout)
+            self.assertEqual(cv_dec["lead_agent"], "axis-cv-math-master")
+            self.assertIn("axis-stats-inferential-statistics", cv_dec["skills"])
+            self.assertEqual(cv_dec["tier"], "T3_architect")
+
+            # Render Markdown plan cleanly
+            rendered_out = os.path.join(proj_dir, ".ai", "ORCHESTRATION.md")
+            r_md = self._run_orch("render", "--project", proj_dir, "--local-config", local_cfg, "--out", rendered_out)
+            self.assertEqual(r_md.returncode, 0, r_md.stderr)
+            with open(rendered_out, "r", encoding="utf-8") as fh:
+                md_text = fh.read()
+            self.assertIn("global -> local -> project -> project-local", md_text)
+            self.assertIn("axis-cv-math-master", md_text)
+
+
 if __name__ == "__main__":
     unittest.main()

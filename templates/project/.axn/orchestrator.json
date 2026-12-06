@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "scope": "project",
+  "project": {
+    "id": "my-project",
+    "name": "My Project",
+    "preset": "general",
+    "verify_command": ".ai/verify.cmd",
+    "local_agents_dirs": [],
+    "local_skills_dirs": []
+  },
+  "defaults": {
+    "lead_agent": "axn-orchestrator",
+    "default_tier": "T2_builder",
+    "default_effort": "medium"
+  },
+  "enabled_suites": ["core"],
+  "extra_guardrails": [],
+  "routing_rules": []
+}

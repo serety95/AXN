@@ -63,6 +63,31 @@ Preflight ──▶ Rank ──▶ Route ──▶ Verify ──▶ Escalate ─
 
 ---
 
+## Single Source of Orchestration (Global -> Local -> Project)
+
+AXN orchestrates all AI agents from **one canonical precedence stack** validated by `schemas/orchestrator.schema.json` and executed by `scripts/orchestrator.py`:
+
+1. **Global (`config/orchestrator.json`):** Canonical suites (`core`, `security`, `axis-cv-math`, `banking-pro-suite`), routing rules, and `immutable_guardrails`.
+2. **Local (`~/.axn/local.orchestrator.json`):** Machine-specific active runtimes, profile, and local parallelism/hardware overrides.
+3. **Project (`<repo>/.axn/orchestrator.json`):** Repo-committed enabled suites, lead orchestrator, verify command, and project-local agent/skill directories.
+4. **Project-Local (`<repo>/.axn/orchestrator.local.json`):** Personal gitignored project overrides.
+
+```bash
+# Scaffold a project orchestrator manifest (presets: general | axis-ocr | banking | security)
+python3 ~/.axn/scripts/orchestrator.py init-project /path/to/repo --preset axis-ocr
+
+# Resolve the merged Global -> Local -> Project plan
+python3 ~/.axn/scripts/orchestrator.py resolve --project /path/to/repo --json
+
+# Deterministically route a task to lead agent, specialists, skills, tier, and guardrails
+python3 ~/.axn/scripts/orchestrator.py route --task "Calibrate RCPS and McNemar paired CER gate" --project /path/to/repo
+
+# Validate referential integrity and immutable guardrail preservation
+python3 ~/.axn/scripts/orchestrator.py check --project /path/to/repo
+```
+
+---
+
 ## Quickstart
 
 ### 1. One-Line Install

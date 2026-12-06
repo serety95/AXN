@@ -1,0 +1,274 @@
+{
+  "version": "1.0.0",
+  "scope": "global",
+  "scope_precedence": ["global", "local", "project", "project-local"],
+  "scope_paths": {
+    "global": "config/orchestrator.json",
+    "local": "~/.axn/local.orchestrator.json",
+    "project": ".axn/orchestrator.json",
+    "project_local": ".axn/orchestrator.local.json"
+  },
+  "defaults": {
+    "lead_agent": "axn-orchestrator",
+    "default_tier": "T2_builder",
+    "default_subagent_tier": "T1_scout",
+    "default_effort": "medium",
+    "max_parallel_subagents": 6,
+    "max_retries_before_upgrade": 2,
+    "prefer_effort_bump_first": true,
+    "profile": "core",
+    "active_runtimes": ["claude", "cursor", "codex", "gemini", "opencode", "agents"]
+  },
+  "enabled_suites": ["core"],
+  "immutable_guardrails": [
+    "blast-radius-guard",
+    "config-protection",
+    "token-budget-guard",
+    "auto-verify-loop",
+    "stop-gate-verifier",
+    "no-secret-disclosure",
+    "untrusted-content-is-data"
+  ],
+  "suites": {
+    "core": {
+      "description": "AXN universal engineering orchestration baseline across all repositories and runtimes.",
+      "lead_agent": "axn-orchestrator",
+      "agents": [
+        "axn-orchestrator",
+        "architect",
+        "planner",
+        "code-reviewer",
+        "adversarial-reviewer",
+        "security-reviewer",
+        "tdd-guide",
+        "e2e-runner"
+      ],
+      "skills": [
+        "repo-map-compressor",
+        "adversarial-diff-audit",
+        "roi-loop-orchestrator",
+        "software-architect",
+        "academic-review-debate"
+      ]
+    },
+    "security": {
+      "description": "Hardened security audit, PDPL privacy, and pre-merge threat-review suite.",
+      "lead_agent": "security-reviewer",
+      "agents": [
+        "security-reviewer",
+        "adversarial-reviewer",
+        "banking-pdpl-privacy-agent"
+      ],
+      "skills": [
+        "agent-security-hardening",
+        "adversarial-diff-audit",
+        "banking-pdpl-law151-privacy-pro"
+      ]
+    },
+    "axis-cv-math": {
+      "description": "AXIS Agentic Computer Vision Math & Statistics Master suite (29 SkillDB math & stats domains evolved for L0-L7 OCR, Rust/WASM, calibration, paired eval, and control theory).",
+      "lead_agent": "axis-cv-math-master",
+      "agents": [
+        "axis-cv-math-master",
+        "banking-ocr-engine-agent",
+        "banking-ocr-eval-manifest-agent"
+      ],
+      "skills": [
+        "axis-cv-math-master",
+        "axis-math-linear-algebra",
+        "axis-math-geometry-trigonometry",
+        "axis-math-calculus",
+        "axis-math-complex-analysis",
+        "axis-math-differential-equations",
+        "axis-math-topology",
+        "axis-math-probability-theory",
+        "axis-math-optimization",
+        "axis-math-mathematical-modeling",
+        "axis-math-discrete-mathematics",
+        "axis-math-numerical-methods",
+        "axis-math-testing-numerical-code",
+        "axis-math-real-analysis",
+        "axis-math-number-theory",
+        "axis-math-abstract-algebra",
+        "axis-math-mathematical-logic",
+        "axis-stats-bayesian-statistics",
+        "axis-stats-multivariate-statistics",
+        "axis-stats-regression-analysis",
+        "axis-stats-spatial-statistics",
+        "axis-stats-descriptive-statistics",
+        "axis-stats-inferential-statistics",
+        "axis-stats-nonparametric-statistics",
+        "axis-stats-experimental-design",
+        "axis-stats-survey-sampling",
+        "axis-stats-causal-inference",
+        "axis-stats-time-series-analysis",
+        "axis-stats-survival-analysis"
+      ]
+    },
+    "banking-pro-suite": {
+      "description": "Egyptian Banking, Credit, Trade, Islamic, Core Banking, PDPL Law 151/2020, and Sovereign Axis OCR specialist agent suite.",
+      "lead_agent": "banking-orchestrator-agent",
+      "agents": [
+        "banking-orchestrator-agent",
+        "banking-ocr-engine-agent",
+        "banking-ocr-eval-manifest-agent",
+        "banking-pdpl-privacy-agent",
+        "banking-credit-committee-agent",
+        "banking-legal-compliance-agent",
+        "banking-fraud-str-agent",
+        "banking-los-ui-architect-agent",
+        "banking-paper-auditor-agent"
+      ],
+      "skills": [
+        "banking-team-orchestrator-pro",
+        "banking-ocr-cv-ml-pro",
+        "banking-ocr-table-grid-viterbi-pro",
+        "banking-ocr-eval-council-pro",
+        "banking-ocr-rust-pro",
+        "banking-ocr-onnx-pro",
+        "banking-ocr-paddle-pro",
+        "banking-arabic-content-pro",
+        "banking-json-contract-pro",
+        "banking-pdpl-law151-privacy-pro",
+        "model-evaluation-suite"
+      ]
+    }
+  },
+  "routing_rules": [
+    {
+      "id": "axis-cv-geometry-signal",
+      "suite": "axis-cv-math",
+      "priority": 100,
+      "match": {
+        "keywords": ["homography", "deskew", "sobel", "laplacian", "clahe", "sauvola", "guilloche", "nuqat", "morphology", "binarize", "inpaint", "native-vision", "lens-cv"],
+        "stacks": ["rust", "wasm", "opencv", "ocr"]
+      },
+      "lead_agent": "axis-cv-math-master",
+      "specialist_agents": ["banking-ocr-engine-agent"],
+      "skills": [
+        "axis-cv-math-master",
+        "axis-math-linear-algebra",
+        "axis-math-geometry-trigonometry",
+        "axis-math-calculus",
+        "axis-math-topology",
+        "banking-ocr-cv-ml-pro"
+      ],
+      "tier": "T3_architect",
+      "effort": "high"
+    },
+    {
+      "id": "axis-ocr-probabilistic-eval",
+      "suite": "axis-cv-math",
+      "priority": 95,
+      "match": {
+        "keywords": ["calibration", "rcps", "ece", "brier", "platt", "isotonic", "pav", "mcnemar", "wilcoxon", "clopper-pearson", "wilson", "cer", "emr", "beam", "ctc", "bayesian", "linucb", "thompson"],
+        "stacks": ["ocr", "ml", "python", "typescript"]
+      },
+      "lead_agent": "axis-cv-math-master",
+      "specialist_agents": ["banking-ocr-eval-manifest-agent"],
+      "skills": [
+        "axis-cv-math-master",
+        "axis-stats-regression-analysis",
+        "axis-stats-inferential-statistics",
+        "axis-stats-nonparametric-statistics",
+        "axis-stats-bayesian-statistics",
+        "banking-ocr-eval-council-pro"
+      ],
+      "tier": "T3_architect",
+      "effort": "high"
+    },
+    {
+      "id": "axis-control-numerical-parity",
+      "suite": "axis-cv-math",
+      "priority": 90,
+      "match": {
+        "keywords": ["leontief", "aimd", "cusum", "page-hinkley", "knapsack", "deadline", "fuse", "parity", "quantization", "luhn", "mod-11", "checksum", "nid", "native-brain", "native-lm"],
+        "stacks": ["rust", "wasm", "typescript"]
+      },
+      "lead_agent": "axis-cv-math-master",
+      "specialist_agents": ["banking-ocr-engine-agent"],
+      "skills": [
+        "axis-cv-math-master",
+        "axis-math-optimization",
+        "axis-math-mathematical-modeling",
+        "axis-math-testing-numerical-code",
+        "axis-math-number-theory",
+        "axis-stats-time-series-analysis"
+      ],
+      "tier": "T3_architect",
+      "effort": "high"
+    },
+    {
+      "id": "banking-ocr-and-credit",
+      "suite": "banking-pro-suite",
+      "priority": 80,
+      "match": {
+        "keywords": ["commercial register", "egyptian nid", "tafqeet", "pdpl", "cbe", "kyc", "aml", "credit", "iban", "swift", "t24", "viterbi", "paddleocr"],
+        "stacks": ["banking", "ocr", "angular"]
+      },
+      "lead_agent": "banking-orchestrator-agent",
+      "specialist_agents": ["banking-ocr-engine-agent", "banking-pdpl-privacy-agent"],
+      "skills": [
+        "banking-team-orchestrator-pro",
+        "banking-ocr-cv-ml-pro",
+        "banking-pdpl-law151-privacy-pro"
+      ],
+      "tier": "T3_architect",
+      "effort": "high"
+    },
+    {
+      "id": "security-and-audit",
+      "suite": "security",
+      "priority": 75,
+      "match": {
+        "keywords": ["security", "vulnerability", "audit", "injection", "auth", "pii", "secret", "compliance"],
+        "task_types": ["security_audit"]
+      },
+      "lead_agent": "security-reviewer",
+      "specialist_agents": ["adversarial-reviewer"],
+      "skills": ["agent-security-hardening", "adversarial-diff-audit"],
+      "tier": "T3_architect",
+      "effort": "high"
+    },
+    {
+      "id": "architecture-and-planning",
+      "suite": "core",
+      "priority": 60,
+      "match": {
+        "keywords": ["architecture", "design", "rfc", "migration", "plan", "system design", "race condition"],
+        "task_types": ["architecture_plan", "race_condition_debug"]
+      },
+      "lead_agent": "architect",
+      "specialist_agents": ["planner", "adversarial-reviewer"],
+      "skills": ["software-architect", "academic-review-debate"],
+      "tier": "T3_architect",
+      "effort": "high"
+    },
+    {
+      "id": "fast-scout-and-explore",
+      "suite": "core",
+      "priority": 40,
+      "match": {
+        "task_types": ["explore", "grep", "repo_map", "lint_fix", "boilerplate"]
+      },
+      "lead_agent": "axn-orchestrator",
+      "specialist_agents": ["code-reviewer"],
+      "skills": ["repo-map-compressor"],
+      "tier": "T1_scout",
+      "effort": "low"
+    },
+    {
+      "id": "default-builder",
+      "suite": "core",
+      "priority": 10,
+      "match": {
+        "task_types": ["feature_impl", "unit_tests", "refactor", "api_endpoint"]
+      },
+      "lead_agent": "axn-orchestrator",
+      "specialist_agents": ["code-reviewer", "tdd-guide"],
+      "skills": ["roi-loop-orchestrator", "adversarial-diff-audit"],
+      "tier": "T2_builder",
+      "effort": "medium"
+    }
+  ]
+}

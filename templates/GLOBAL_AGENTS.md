@@ -2,6 +2,16 @@
 
 Follow this baseline alongside any repository-local `AGENTS.md` or `CLAUDE.md` (repository-specific rules take precedence where stricter).
 
+## Single Source of Orchestration (Global -> Local -> Project)
+
+AXN orchestrates all AI agents from one unified precedence stack managed by `scripts/orchestrator.py`:
+- **Global:** `~/.axn/config/orchestrator.json` (suites, routing rules, immutable guardrails)
+- **Local:** `~/.axn/local.orchestrator.json` (machine-specific runtimes, profile, overrides)
+- **Project:** `<repo>/.axn/orchestrator.json` (repo-enabled suites, lead agent, verify command)
+- **Project-Local:** `<repo>/.axn/orchestrator.local.json` (personal repo overrides, gitignored)
+
+Use `python3 ~/.axn/scripts/orchestrator.py route --task "<task>" --project . --json` to pick the lead agent, specialists, skills, tier, and guardrails deterministically, or `resolve` / `render` to inspect the merged plan. Immutable global guardrails can only be tightened, never removed.
+
 ---
 
 ## Core ROI Engineering Loop
