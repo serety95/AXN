@@ -18,6 +18,7 @@ All agent orchestration resolves from **one canonical precedence stack** via `sc
 
 - Run `python3 scripts/orchestrator.py route --task "<task>" --project <repo> --json` to resolve the winning lead agent, specialist agents, skills, tier, effort, and guardrails before delegating.
 - Run `python3 scripts/orchestrator.py init-project <repo> --preset <general|axis-ocr|banking|security>` to onboard a new repository.
+- Enforce the hybrid orchestration and delegation ruleset in `rules/delegation/` (`01-hybrid-routing-model.md` through `05-verification-and-review-delegation.md`).
 - Local and Project scopes may tighten `extra_guardrails` but may never remove Global `immutable_guardrails`.
 
 ## Prompt Defense Baseline

@@ -15,6 +15,12 @@ rules/
 │   ├── hooks.md
 │   ├── agents.md
 │   └── security.md
+├── delegation/      # Hybrid orchestration, routing, escalation & handoff rules
+│   ├── 01-hybrid-routing-model.md
+│   ├── 02-tier-and-effort-escalation.md
+│   ├── 03-subagent-handoff-contract.md
+│   ├── 04-scope-precedence-and-guardrails.md
+│   └── 05-verification-and-review-delegation.md
 ├── typescript/      # TypeScript/JavaScript specific
 ├── angular/         # Angular specific
 ├── vue/             # Vue 3 specific

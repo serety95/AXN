@@ -331,6 +331,9 @@ class OrchestratorSsotTests(unittest.TestCase):
             self.assertIn("local-vram-cap-6gb", data["immutable_guardrails"])
             self.assertIn("egyptian-nid-luhn-prohibition-guard", data["immutable_guardrails"])
             self.assertIn("project-local-strict-parity", data["immutable_guardrails"])
+            self.assertEqual(data["delegation_rules_dir"], "rules/delegation")
+            self.assertIn("rules/delegation/01-hybrid-routing-model.md", data["delegation_rules"])
+            self.assertEqual(len(data["delegation_rules"]), 5)
 
             # Route an AXIS CV calibration task -> axis-cv-math-master
             r_cv = self._run_orch(

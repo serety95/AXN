@@ -8,6 +8,7 @@
     "project": ".axn/orchestrator.json",
     "project_local": ".axn/orchestrator.local.json"
   },
+  "delegation_rules_dir": "rules/delegation",
   "defaults": {
     "lead_agent": "axn-orchestrator",
     "default_tier": "T2_builder",

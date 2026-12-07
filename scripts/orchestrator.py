@@ -152,9 +152,13 @@ def merge_layers(
     guardrails: List[str] = []
     project_meta: Dict[str, Any] = {}
     active_scopes: List[Dict[str, str]] = []
+    delegation_rules_dir: Optional[str] = None
 
     for scope_name, path, doc in layers:
         active_scopes.append({"scope": scope_name, "path": str(path)})
+
+        if isinstance(doc.get("delegation_rules_dir"), str) and doc["delegation_rules_dir"].strip():
+            delegation_rules_dir = doc["delegation_rules_dir"].strip()
 
         if isinstance(doc.get("project"), dict):
             project_meta.update(doc["project"])
@@ -221,12 +225,24 @@ def merge_layers(
     if defaults.get("lead_agent"):
         active_agents.insert(0, defaults["lead_agent"])
 
+    delegation_rule_files: List[str] = []
+    if delegation_rules_dir:
+        d_path = AXN_ROOT / delegation_rules_dir
+        if d_path.is_dir():
+            delegation_rule_files = sorted(
+                f"{delegation_rules_dir}/{p.name}"
+                for p in d_path.glob("*.md")
+                if p.name.lower() != "readme.md"
+            )
+
     return {
         "version": layers[0][2].get("version", "1.0.0"),
         "axn_root": str(AXN_ROOT),
         "project_root": str(proj_root) if proj_root else None,
         "active_scopes": active_scopes,
         "project": project_meta,
+        "delegation_rules_dir": delegation_rules_dir,
+        "delegation_rules": delegation_rule_files,
         "defaults": defaults,
         "defaults_provenance": defaults_provenance,
         "enabled_suites": final_enabled_suites,
@@ -331,6 +347,14 @@ def validate_resolved(
     missing_guardrails = sorted(global_guardrails - effective_guardrails)
     if missing_guardrails:
         errors.append(f"Global immutable_guardrails missing from effective plan: {missing_guardrails}")
+
+    dr_dir = resolved.get("delegation_rules_dir")
+    if dr_dir:
+        dr_path = AXN_ROOT / dr_dir
+        if not dr_path.is_dir():
+            errors.append(f"delegation_rules_dir '{dr_dir}' does not exist under AXN root")
+        elif not resolved.get("delegation_rules"):
+            errors.append(f"delegation_rules_dir '{dr_dir}' contains no rule markdown files")
 
     return errors
 
@@ -449,6 +473,10 @@ def render_markdown(resolved: Dict[str, Any]) -> str:
             f"`{rule.get('tier', defaults.get('default_tier'))}` / `{rule.get('effort', defaults.get('default_effort'))}` |"
         )
     lines.extend([
+        "",
+        "## Delegation Rules",
+        "",
+        ", ".join(f"`{r}`" for r in resolved.get("delegation_rules", [])) or "_none_",
         "",
         "## Immutable Guardrails",
         "",
